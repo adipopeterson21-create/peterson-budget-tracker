@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>peterson- Personal Budget Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            background: var(--light);
+            padding: 5px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+        }
+
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        .card h2 i {
+            color: var(--primary);
+        }
+
+        .budget-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background: var(--light);
+        }
+
+        .summary-item.income {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .summary-item.expenses {
+            border-left: 4px solid var(--danger);
+        }
+
+        .summary-item.balance {
+            border-left: 4px solid var(--primary);
+        }
+
+        .summary-item .label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .summary-item .amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .summary-item.income .amount {
+            color: var(--secondary);
+        }
+
+        .summary-item.expenses .amount {
+            color: var(--danger);
+        }
+
+        .summary-item.balance .amount {
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress.under-budget {
+            background: var(--secondary);
+        }
+
+        .progress.over-budget {
+            background: var(--danger);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .transaction-details h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .transaction-details p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .transaction-income {
+            color: var(--secondary);
+        }
+
+        .transaction-expense {
+            color: var(--danger);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--light);
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .food { background: #10b981; }
+        .transport { background: #3b82f6; }
+        .housing { background: #f59e0b; }
+        .entertainment { background: #ef4444; }
+        .utilities { background: #8b5cf6; }
+        .healthcare { background: #06b6d4; }
+        .shopping { background: #f97316; }
+        .other { background: #6b7280; }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--secondary);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .budget-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Authentication Section -->
+        <div class="auth-container" id="authContainer">
+            <div class="auth-card">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Manage your income</h1>
+                </div>
+                
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="login">Login</div>
+                    <div class="auth-tab" data-tab="register">Register</div>
+                </div>
+                
+                <form class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerBudget">Monthly Budget ($)</label>
+                        <input type="number" id="registerBudget" placeholder="2000" value="2000" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Main Application -->
+        <div class="app-container" id="appContainer">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Track your expense</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div id="userName">User</div>
+                        <button class="btn btn-outline" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="dashboard">
+                <div class="card">
+                    <h2><i class="fas fa-wallet"></i> Budget Summary</h2>
+                    <div class="budget-summary">
+                        <div class="summary-item income">
+                            <div class="label">Total Income</div>
+                            <div class="amount" id="totalIncome">$0</div>
+                        </div>
+                        <div class="summary-item expenses">
+                            <div class="label">Total Expenses</div>
+                            <div class="amount" id="totalExpenses">$0</div>
+                        </div>
+                        <div class="summary-item balance">
+                            <div class="label">Remaining</div>
+                            <div class="amount" id="totalBalance">$0</div>
+                        </div>
+                    </div>
+                    <div class="budget-progress">
+                        <div class="progress-label">Monthly Budget Usage</div>
+                        <div class="progress-bar">
+                            <div class="progress" id="budgetProgress"></div>
+                        </div>
+                        <div class="progress-text" id="budgetText">0% of $0 budget used</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-plus-circle"></i> Add Transaction</h2>
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label for="transactionType">Type</label>
+                            <select id="transactionType" required>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionAmount">Amount ($)</label>
+                            <input type="number" id="transactionAmount" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionCategory">Category</label>
+                            <select id="transactionCategory" required>
+                                <option value="other">Other</option>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transportation</option>
+                                <option value="housing">Housing</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="shopping">Shopping</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionDescription">Description</label>
+                            <input type="text" id="transactionDescription" placeholder="Salary, Groceries, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionDate">Date</label>
+                            <input type="date" id="transactionDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Transaction
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="dashboard">
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Recent Transactions</h2>
+                    <div class="transaction-list" id="transactionList">
+                        <div class="loading">No transactions yet. Add your first transaction above!</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-chart-pie"></i> Expenses by Category</h2>
+                    <div class="category-grid" id="categorySummary">
+                        <!-- Categories will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>peterson Budget Tracker &copy; 2025 | Track your finances with ease</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Database and Authentication System
+        const DB_NAME = 'FinFlowDB';
+        const DB_VERSION = 2;
+        const USER_STORE = 'users';
+        const TRANSACTION_STORE = 'transactions';
+
+        let db;
+        let currentUser = null;
+        let transactions = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the database
+            initDB().then(() => {
+                checkAuthStatus();
+                setupEventListeners();
+            });
+
+            // Set today's date as default
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        // Initialize IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = () => {
+                    console.error('Database failed to open');
+                    reject('Database failed to open');
+                };
+
+                request.onsuccess = () => {
+                    db = request.result;
+                    console.log('Database opened successfully');
+                    resolve();
+                };
+
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+
+                    // Create users object store
+                    if (!database.objectStoreNames.contains(USER_STORE)) {
+                        const userStore = database.createObjectStore(USER_STORE, {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        userStore.createIndex('email', 'email', { unique: true });
+                    }
+
+                    // Create transactions object store
+                    if (!database.objectStoreNames.contains(TRANSACTION_STORE)) {
+                        const transactionStore = database.createObjectStore(TRANSACTION_STORE, {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        transactionStore.createIndex('userId', 'userId', { unique: false });
+                        transactionStore.createIndex('date', 'date', { unique: false });
+                    }
+                };
+            });
+        }
+
+        // Check if user is already logged in
+        function checkAuthStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Auth tab switching
+        function setupEventListeners() {
+            // Auth tabs
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(`${this.dataset.tab}Form`).classList.add('active');
+                });
+            });
+
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                try {
+                    const user = await authenticateUser(email, password);
+                    if (user) {
+                        currentUser = user;
+                        localStorage.setItem('currentUser', JSON.stringify(user));
+                        showApp();
+                        showNotification('Login successful!', 'success');
+                    } else {
+                        showNotification('Invalid email or password', 'error');
+                    }
+                } catch (error) {
+                    showNotification('Error during login', 'error');
+                }
+            });
+
+            // Register form
+            document.getElementById('registerForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const budget = parseFloat(document.getElementById('registerBudget').value);
+                
+                try {
+                    const user = await registerUser(name, email, password, budget);
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    showApp();
+                    showNotification('Account created successfully!', 'success');
+                } catch (error) {
+                    showNotification('Error creating account: ' + error, 'error');
+                }
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                showAuth();
+                showNotification('Logged out successfully', 'success');
+            });
+
+            // Transaction form
+            document.getElementById('transactionForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const type = document.getElementById('transactionType').value;
+                const amount = parseFloat(document.getElementById('transactionAmount').value);
+                const category = document.getElementById('transactionCategory').value;
+                const description = document.getElementById('transactionDescription').value;
+                const date = document.getElementById('transactionDate').value;
+                
+                if (amount && description && date) {
+                    try {
+                        const transaction = {
+                            userId: currentUser.id,
+                            type,
+                            amount,
+                            category,
+                            description,
+                            date
+                        };
+                        
+                        await addTransaction(transaction);
+                        await loadUserData();
+                        
+                        this.reset();
+                        document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+                        
+                        showNotification('Transaction added successfully!', 'success');
+                    } catch (error) {
+                        showNotification('Error adding transaction: ' + error, 'error');
+                    }
+                }
+            });
+        }
+
+        // User authentication
+        async function authenticateUser(email, password) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([USER_STORE], 'readonly');
+                const store = transaction.objectStore(USER_STORE);
+                const index = store.index('email');
+                const request = index.get(email);
+                
+                request.onsuccess = () => {
+                    const user = request.result;
+                    if (user && user.password === password) {
+                        resolve(user);
+                    } else {
+                        resolve(null);
+                    }
+                };
+                
+                request.onerror = () => {
+                    reject('Error authenticating user');
+                };
+            });
+        }
+
+        // User registration
+        async function registerUser(name, email, password, budget) {
+            return new Promise((resolve, reject) => {
+                // Check if user already exists
+                const checkTransaction = db.transaction([USER_STORE], 'readonly');
+                const checkStore = checkTransaction.objectStore(USER_STORE);
+                const checkIndex = checkStore.index('email');
+                const checkRequest = checkIndex.get(email);
+                
+                checkRequest.onsuccess = () => {
+                    if (checkRequest.result) {
+                        reject('User with this email already exists');
+                        return;
+                    }
+                    
+                    // Create new user
+                    const user = {
+                        name,
+                        email,
+                        password,
+                        monthlyBudget: budget,
+                        joined: new Date().toISOString()
+                    };
+                    
+                    const transaction = db.transaction([USER_STORE], 'readwrite');
+                    const store = transaction.objectStore(USER_STORE);
+                    const request = store.add(user);
+                    
+                    request.onsuccess = () => {
+                        user.id = request.result;
+                        resolve(user);
+                    };
+                    
+                    request.onerror = () => {
+                        reject('Error creating user');
+                    };
+                };
+                
+                checkRequest.onerror = () => {
+                    reject('Error checking user existence');
+                };
+            });
+        }
+
+        // Add transaction
+        async function addTransaction(transaction) {
+            return new Promise((resolve, reject) => {
+                const dbTransaction = db.transaction([TRANSACTION_STORE], 'readwrite');
+                const store = dbTransaction.objectStore(TRANSACTION_STORE);
+                const request = store.add(transaction);
+                
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                
+                request.onerror = () => {
+                    reject('Error adding transaction');
+                };
+            });
+        }
+
+        // Get user transactions
+        async function getUserTransactions(userId) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([TRANSACTION_STORE], 'readonly');
+                const store = transaction.objectStore(TRANSACTION_STORE);
+                const index = store.index('userId');
+                const request = index.getAll(userId);
+                
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                
+                request.onerror = () => {
+                    reject('Error getting transactions');
+                };
+            });
+        }
+
+        // Show auth screen
+        function showAuth() {
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+        }
+
+        // Show main app
+        async function showApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Update user info
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Load user data
+            await loadUserData();
+        }
+
+        // Load user data and update UI
+        async function loadUserData() {
+            try {
+                transactions = await getUserTransactions(currentUser.id);
+                updateBudgetSummary();
+                renderTransactions();
+                updateCategorySummary();
+            } catch (error) {
+                showNotification('Error loading data: ' + error, 'error');
+            }
+        }
+
+        // Update budget summary
+        function updateBudgetSummary() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const expenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const balance = income - expenses;
+            const budgetUsage = (expenses / currentUser.monthlyBudget) * 100;
+            
+            document.getElementById('totalIncome').textContent = `$${income.toFixed(2)}`;
+            document.getElementById('totalExpenses').textContent = `$${expenses.toFixed(2)}`;
+            document.getElementById('totalBalance').textContent = `$${balance.toFixed(2)}`;
+            
+            const progressBar = document.getElementById('budgetProgress');
+            progressBar.style.width = `${Math.min(budgetUsage, 100)}%`;
+            progressBar.className = `progress ${budgetUsage > 100 ? 'over-budget' : 'under-budget'}`;
+            
+            document.getElementById('budgetText').textContent = 
+                `${budgetUsage.toFixed(1)}% of $${currentUser.monthlyBudget.toFixed(2)} budget used`;
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            const transactionList = document.getElementById('transactionList');
+            
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<div class="loading">No transactions yet. Add your first transaction above!</div>';
+                return;
+            }
+            
+            // Sort by date (newest first)
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            transactionList.innerHTML = '';
+            
+            sortedTransactions.slice(0, 10).forEach(transaction => {
+                const transactionItem = document.createElement('div');
+                transactionItem.className = 'transaction-item';
+                
+                const categoryInfo = getCategoryInfo(transaction.category);
+                const isIncome = transaction.type === 'income';
+                
+                transactionItem.innerHTML = `
+                    <div class="transaction-info">
+                        <div class="transaction-icon ${transaction.category}" style="background: ${categoryInfo.color}">
+                            <i class="${categoryInfo.icon}"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h3>${transaction.description}</h3>
+                            <p>${formatDate(transaction.date)} • ${categoryInfo.name}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${isIncome ? 'transaction-income' : 'transaction-expense'}">
+                        ${isIncome ? '+' : '-'}$${transaction.amount.toFixed(2)}
+                    </div>
+                `;
+                
+                transactionList.appendChild(transactionItem);
+            });
+        }
+
+        // Update category summary
+        function updateCategorySummary() {
+            const categorySummary = document.getElementById('categorySummary');
+            const categoryTotals = {};
+            
+            // Calculate totals for each category
+            transactions
+                .filter(t => t.type === 'expense')
+                .forEach(transaction => {
+                    if (!categoryTotals[transaction.category]) {
+                        categoryTotals[transaction.category] = 0;
+                    }
+                    categoryTotals[transaction.category] += transaction.amount;
+                });
+            
+            const totalExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            // Create HTML for each category
+            let html = '';
+            for (const [category, amount] of Object.entries(categoryTotals)) {
+                const percentage = totalExpenses > 0 ? (amount / totalExpenses * 100) : 0;
+                const categoryInfo = getCategoryInfo(category);
+                
+                html += `
+                    <div class="category-item">
+                        <div class="category-info">
+                            <div class="category-icon ${category}" style="background: ${categoryInfo.color}">
+                                <i class="${categoryInfo.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="category-name">${categoryInfo.name}</div>
+                                <div class="category-amount">$${amount.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        <div class="category-percentage">${percentage.toFixed(1)}%</div>
+                    </div>
+                `;
+            }
+            
+            categorySummary.innerHTML = html || '<div class="no-categories">No expenses to categorize</div>';
+        }
+
+        // Utility functions
+        function getCategoryInfo(category) {
+            const categories = {
+                food: { name: "Food & Dining", icon: "fas fa-utensils", color: "#10b981" },
+                transport: { name: "Transportation", icon: "fas fa-car", color: "#3b82f6" },
+                housing: { name: "Housing", icon: "fas fa-home", color: "#f59e0b" },
+                utilities: { name: "Utilities", icon: "fas fa-bolt", color: "#8b5cf6" },
+                healthcare: { name: "Healthcare", icon: "fas fa-heartbeat", color: "#06b6d4" },
+                entertainment: { name: "Entertainment", icon: "fas fa-film", color: "#ef4444" },
+                shopping: { name: "Shopping", icon: "fas fa-shopping-bag", color: "#f97316" },
+                other: { name: "Other", icon: "fas fa-question", color: "#6b7280" }
+            };
+            
+            return categories[category] || categories.other;
+        }
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+    </script>
+</body>
+</html>
